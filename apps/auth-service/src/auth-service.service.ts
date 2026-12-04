@@ -1,0 +1,29 @@
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { KAFKA_SERVICE } from './../../../libs/kafka/src/kafka.module';
+import { ClientKafka } from '@nestjs/microservices';
+import { KAFKA_TOPICS } from '@app/kafka';
+
+@Injectable()
+export class AuthServiceService implements OnModuleInit {
+  constructor(
+    @Inject(KAFKA_SERVICE) private readonly kafkaClient: ClientKafka,
+  ) {}
+
+  async onModuleInit() {
+    // connect to kafka when module intializes
+    await this.kafkaClient.connect();
+  }
+
+  getHello(): string {
+    return 'Hello World';
+  }
+
+  simulateUserRegisteration(email: string) {
+    this.kafkaClient.emit(KAFKA_TOPICS.USER_REGISTERED, {
+      email,
+      timestamp: new Date().toISOString(),
+    });
+
+    return { message: `user registered ${email}` };
+  }
+}
